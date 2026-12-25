@@ -1,0 +1,2 @@
+#pragma code_page(65001)
+1 /* CREATEPROCESS_MANIFEST_RESOURCE_ID */ 24 /* RT_MANIFEST */ "C:/Users/ivans/Documents/GitHub/Petri_net/out/build/x64-Debug/CMakeFiles/readers_writers.dir/embed.manifest"

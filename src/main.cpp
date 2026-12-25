@@ -5,6 +5,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include <windows.h>
 
 class PetriNet {
 public:
@@ -51,6 +52,9 @@ public:
     }
 
     void fire(const std::string& transitionName) {
+        -++
+
+
         const Transition& transition = getTransition(transitionName);
         if (!isEnabled(transitionName)) {
             throw std::logic_error("Transition is not enabled: " + transitionName);
@@ -173,6 +177,7 @@ void checkInvariants(const PetriNet& net) {
 }
 
 int main() {
+    SetConsoleOutputCP(CP_UTF8);
     try {
         PetriNet net = createReadersWritersNet();
         const std::vector<std::string> execution{
@@ -196,21 +201,28 @@ int main() {
         for (std::size_t i = 0; i < execution.size(); ++i) {
             const std::string& transition = execution[i];
             const std::vector<std::string> enabled = net.enabledTransitions();
+            // проверка: запланированный переход сейчас включён
             if (std::find(enabled.begin(), enabled.end(), transition) == enabled.end()) {
                 throw std::logic_error("Scheduled transition is not enabled: " + transition);
             }
 
+            // срабатывание перехода
             net.fire(transition);
+            // проверка инвариантов безопасности после шага
             checkInvariants(net);
+            // фиксация: оба читателя были в БД одновременно
             observedConcurrentReaders =
                 observedConcurrentReaders ||
                 (net.tokensAt("R1_read") == 1 && net.tokensAt("R2_read") == 1);
+            // фиксация: писатель был в БД
             observedWriter = observedWriter || net.tokensAt("W_write") == 1;
 
+            // лог шага и новой маркировки
             std::cout << '[' << i + 1 << "] " << transition << " -> ";
             net.printMarking(std::cout);
         }
 
+        // финальная проверка: сценарий показал нужное поведение и всё вернулось в старт
         if (!observedConcurrentReaders || !observedWriter ||
             net.tokensAt("R1_compute") != 1 || net.tokensAt("R2_compute") != 1 ||
             net.tokensAt("W_compute") != 1 || net.tokensAt("FreeSlots") != 2 ||

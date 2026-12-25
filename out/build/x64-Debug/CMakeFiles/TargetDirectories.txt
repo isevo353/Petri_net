@@ -1,0 +1,3 @@
+C:/Users/ivans/Documents/GitHub/Petri_net/out/build/x64-Debug/CMakeFiles/readers_writers.dir
+C:/Users/ivans/Documents/GitHub/Petri_net/out/build/x64-Debug/CMakeFiles/edit_cache.dir
+C:/Users/ivans/Documents/GitHub/Petri_net/out/build/x64-Debug/CMakeFiles/rebuild_cache.dir
